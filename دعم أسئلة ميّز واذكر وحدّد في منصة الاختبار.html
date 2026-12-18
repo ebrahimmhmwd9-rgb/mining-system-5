@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة اختبار الميد الجماعي | أساليب البحث العلمي</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#071326',
+              900: '#0b1d3a',
+              800: '#102a52',
+              700: '#183b70',
+              600: '#1f4e94',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f1f5f9 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 20px 45px -15px rgba(11, 29, 58, 0.12);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #071326 0%, #0b1d3a 55%, #183b70 100%);
+    }
+    .fade-in {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      border-color: #0ea5e9;
+      background-color: #f0f9ff;
+      transform: translateX(-3px);
+    }
+    .option-selected {
+      border-color: #0b1d3a !important;
+      background-color: #e0f2fe !important;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.35);
+    }
+    .option-correct {
+      border-color: #16a34a !important;
+      background-color: #dcfce7 !important;
+    }
+    .option-wrong {
+      border-color: #dc2626 !important;
+      background-color: #fee2e2 !important;
+    }
+    .modal-backdrop {
+      background: rgba(7, 19, 38, 0.68);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased">
+
+  <!-- TOP NAVIGATION BAR (نظيف للطلاب - بدون شارات Firebase أو ترتيب عام) -->
+  <header class="sticky top-0 z-40 hero-gradient text-white shadow-lg border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button type="button" onclick="navigate('welcome')" class="flex items-center gap-3 text-right group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-500 text-navy-950 flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <i class="fa-solid fa-graduation-cap text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight">منصة اختبار الميد الجماعي</h1>
+          <p class="text-[11px] sm:text-xs text-sky-200/90 font-medium">أساليب البحث العلمي • جامعة إربد الأهلية</p>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="navigate('welcome')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-white/10 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-house"></i>
+          <span class="hidden sm:inline">الترحيب</span>
+        </button>
+        <button type="button" onclick="openAdminGate()" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-sky-300"></i>
+          <span>لوحة المسؤول</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold text-white flex items-center gap-2.5"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: WELCOME ==================== -->
+    <section id="view-welcome" class="fade-in space-y-6">
+      <div class="hero-gradient rounded-3xl p-6 sm:p-10 text-white shadow-2xl border border-white/10">
+        <div class="max-w-3xl mx-auto text-center space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300">
+            <i class="fa-solid fa-book-open"></i>
+            الفصل الأول (ص 2–42) والفصل الثاني (ص 43–82) • <span id="stat-total-questions">55</span> سؤالًا
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black leading-tight">منصة اختبار الميد الجماعي</h2>
+          <p class="text-sm sm:text-base text-sky-100/90 leading-relaxed">
+            كلية العلوم الإدارية والمالية • قسم إدارة الأعمال • مساق أساليب البحث العلمي<br />
+            المدرسة: <strong>أ. أسيل حتاملة</strong> — إعداد وتنسيق: <strong class="text-amber-300">محمود محمد عوض</strong>
+          </p>
+        </div>
+
+        <!-- Exam Closed Banner -->
+        <div id="exam-closed-banner" class="hidden max-w-xl mx-auto mt-6 rounded-2xl bg-red-500/20 border border-red-300/40 p-3.5 text-red-100 flex items-center justify-center gap-2.5 font-bold text-xs sm:text-sm">
+          <i class="fa-solid fa-circle-exclamation text-lg text-amber-300"></i>
+          <span>الاختبار مغلق حاليًا من قِبل المسؤول.</span>
+        </div>
+
+        <!-- Direct Student Entry Form -->
+        <form id="setup-form" onsubmit="startQuiz(event)" class="max-w-xl mx-auto mt-7 bg-white rounded-3xl p-5 sm:p-6 text-slate-800 shadow-xl space-y-4">
+          <div class="text-right">
+            <label for="student-name" class="block text-sm font-extrabold text-navy-900 mb-2">
+              <i class="fa-solid fa-user ml-1 text-sky-600"></i> اسم الطالب للدخول المباشر
+            </label>
+            <input type="text" id="student-name" required minlength="2" placeholder="اكتب اسمك الكامل هنا..."
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm sm:text-base font-semibold bg-slate-50 focus:bg-white transition" />
+            <p class="text-[11px] text-slate-400 mt-1.5">
+              يُحفظ اسمك ونتيجتك لمتابعة المسؤول فقط؛ ولا يتم عرض ترتيب أو نتائج للطلاب.
+            </p>
+          </div>
+          <button type="submit" id="btn-start-quiz" class="w-full py-4 rounded-2xl hero-gradient text-white font-extrabold text-base shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play text-amber-400"></i>
+            ابدأ الاختبار
+          </button>
+        </form>
+      </div>
+
+      <!-- Feature Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5 text-right">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-navy-800 flex items-center justify-center mb-3"><i class="fa-solid fa-list-check"></i></div>
+          <h3 class="font-extrabold text-navy-900 text-sm">سؤال واحد لكل شاشة</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">شريط تقدم، حفظ تلقائي، تنقل بين الأسئلة، وتأكيد قبل التسليم.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 text-right">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3"><i class="fa-solid fa-book"></i></div>
+          <h3 class="font-extrabold text-navy-900 text-sm">دقة منهجية 100%</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">أسئلة موثقة بأرقام الصفحات والتفسيرات من الفصلين الأول والثاني.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 text-right">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3"><i class="fa-solid fa-user-shield"></i></div>
+          <h3 class="font-extrabold text-navy-900 text-sm">خصوصية كاملة</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">النتائج والترتيب محفوظة للمسؤول فقط ولا تظهر للطلاب أو العامة.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 text-right">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center mb-3"><i class="fa-solid fa-clock"></i></div>
+          <h3 class="font-extrabold text-navy-900 text-sm">تصحيح فوري ومؤقت</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">مؤقت تنازلي في وضع الامتحان واحتساب تلقائي للدرجة والنسبة.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ==================== -->
+    <section id="view-quiz" class="hidden fade-in max-w-3xl mx-auto space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-extrabold" id="quiz-q-counter">سؤال 1 من 55</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold" id="quiz-mode-badge">وضع الامتحان</span>
+            <span class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold" id="quiz-student-badge"></span>
+          </div>
+          <div class="flex items-center gap-2" id="quiz-timer-wrap">
+            <i class="fa-regular fa-clock text-amber-600"></i>
+            <span id="quiz-timer" class="font-extrabold text-sm sm:text-base text-navy-900 tabular-nums">30:00</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-l from-amber-400 to-sky-500 transition-all duration-300" style="width: 2%"></div>
+        </div>
+        <div class="flex justify-between items-center text-[11px] font-bold text-slate-500 mt-1.5">
+          <span id="quiz-answered-count">تمت الإجابة على 0</span>
+          <span id="quiz-progress-pct">2%</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-chapter-badge" class="px-2.5 py-1 rounded-lg bg-blue-50 text-navy-800 text-xs font-bold border border-blue-200">الفصل الأول</span>
+            <span id="q-type-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-200">اختيار من متعدد</span>
+            <span id="q-diff-badge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">سهل</span>
+          </div>
+          <span id="q-ref-badge" class="text-[11px] font-semibold text-slate-400"></span>
+        </div>
+
+        <h3 id="quiz-question-text" class="text-lg sm:text-2xl font-extrabold text-navy-900 leading-relaxed mb-6"></h3>
+        <div id="quiz-options" class="space-y-3"></div>
+        <div id="quiz-essay-wrap" class="hidden space-y-3">
+          <label for="quiz-essay-input" class="block text-xs font-extrabold text-navy-900">
+            اكتب إجابتك بوضوح وإيجاز (يُحفظ تلقائيًا):
+          </label>
+          <textarea id="quiz-essay-input" rows="4" placeholder="اكتب الإجابة هنا..."
+            class="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm sm:text-base font-semibold bg-slate-50 focus:bg-white transition"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="quiz-essay-hint" class="text-[11px] text-slate-500"></span>
+            <button type="button" id="btn-check-essay" onclick="checkPracticeEssay()" class="hidden px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              تحقق من الإجابة النموذجية
+            </button>
+          </div>
+        </div>
+        <div id="practice-feedback" class="hidden mt-5 p-4 rounded-2xl border-2 text-sm leading-relaxed"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="btn-prev" onclick="prevQuestion()" class="px-5 py-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-navy-800 text-navy-900 font-bold text-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+          <i class="fa-solid fa-arrow-right"></i> السابق
+        </button>
+        <button type="button" onclick="openSubmitModal()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+          <i class="fa-solid fa-check-double"></i> إنهاء الاختبار وتسليم الإجابات
+        </button>
+        <button type="button" id="btn-next" onclick="nextQuestion()" class="px-5 py-3 rounded-2xl hero-gradient text-white font-bold text-sm shadow-md transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+          التالي <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS (للطالب فقط) ==================== -->
+    <section id="view-results" class="hidden fade-in max-w-4xl mx-auto space-y-6">
+      <div class="hero-gradient rounded-3xl p-6 sm:p-10 text-white text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400 text-navy-950 flex items-center justify-center text-3xl shadow-lg mb-4">
+          <i class="fa-solid fa-medal"></i>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black mb-1" id="res-student-name">اسم الطالب</h2>
+        <p class="text-sky-200 text-sm mb-6" id="res-meta"></p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto">
+          <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+            <div class="text-xs text-sky-200">الدرجة</div>
+            <div class="text-2xl font-black text-amber-400 mt-1" id="res-score">0 / 0</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+            <div class="text-xs text-sky-200">النسبة المئوية</div>
+            <div class="text-2xl font-black text-white mt-1" id="res-percent">0%</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+            <div class="text-xs text-sky-200">صحيحة / خاطئة</div>
+            <div class="text-xl font-black mt-1"><span class="text-emerald-300" id="res-correct">0</span> / <span class="text-rose-300" id="res-wrong">0</span></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 mt-7">
+          <button type="button" onclick="navigate('welcome')" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-navy-950 font-extrabold text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-house"></i> العودة للترحيب
+          </button>
+        </div>
+      </div>
+
+      <div id="res-review-container" class="glass-card rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-black text-navy-900 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-sky-600"></i> مراجعة الإجابات التفصيلية
+        </h3>
+        <div id="res-review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ADMIN DASHBOARD ==================== -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+          <div>
+            <h2 class="text-2xl font-black text-navy-900 flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-sky-600"></i> لوحة تحكم المسؤول
+            </h2>
+            <p class="text-xs text-slate-500 mt-1" id="adm-user-email">إدارة المشاركين والنتائج، بنك الأسئلة، وإعدادات الاختبار</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportResultsCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> تصدير Excel (CSV)
+            </button>
+            <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+              تسجيل خروج
+            </button>
+          </div>
+        </div>
+
+        <!-- Cloud Warning (للمسؤول فقط) -->
+        <div id="admin-cloud-warning" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex flex-wrap items-center justify-between gap-3">
+          <span><i class="fa-solid fa-triangle-exclamation ml-1"></i> الربط السحابي غير مفعّل حاليًا؛ الاختبار يعمل بالوضع التشغيلي الاحتياطي حتى ضبط Firebase.</span>
+          <button type="button" onclick="openFirebaseModal()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">ضبط Firebase</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100">
+            <div class="text-xs text-slate-600 font-bold">عدد المشاركين</div>
+            <div class="text-2xl font-black text-navy-900 mt-1" id="adm-kpi-count">0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div class="text-xs text-slate-600 font-bold">متوسط النسب</div>
+            <div class="text-2xl font-black text-emerald-700 mt-1" id="adm-kpi-avg">0%</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+            <div class="text-xs text-slate-600 font-bold">أعلى نسبة</div>
+            <div class="text-2xl font-black text-amber-700 mt-1" id="adm-kpi-max">0%</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100">
+            <div class="text-xs text-slate-600 font-bold">حجم بنك الأسئلة</div>
+            <div class="text-2xl font-black text-sky-700 mt-1" id="adm-kpi-qcount">0</div>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-3">
+          <button type="button" onclick="switchAdminTab('results')" id="atab-results" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white">نظرة عامة والترتيب</button>
+          <button type="button" onclick="switchAdminTab('exam')" id="atab-exam" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">إدارة الاختبار</button>
+          <button type="button" onclick="switchAdminTab('questions')" id="atab-questions" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">بنك الأسئلة</button>
+          <button type="button" onclick="switchAdminTab('settings')" id="atab-settings" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">الربط السحابي والأمان</button>
+        </div>
+
+        <!-- TAB 1: RESULTS & RANKING -->
+        <div id="admin-panel-results" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input type="text" id="adm-search-student" oninput="renderAdminDashboard()" placeholder="بحث باسم الطالب..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white w-full sm:w-64" />
+            <button type="button" onclick="resetAllResults()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">
+              <i class="fa-solid fa-trash-can ml-1"></i> إعادة ضبط النتائج
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-navy-900 font-extrabold">
+                  <th class="p-3 rounded-r-xl">الترتيب</th>
+                  <th class="p-3">اسم الطالب</th>
+                  <th class="p-3">الوضع</th>
+                  <th class="p-3">الدرجة</th>
+                  <th class="p-3">النسبة</th>
+                  <th class="p-3">التاريخ</th>
+                  <th class="p-3 rounded-l-xl">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="adm-results-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: EXAM CONTROL -->
+        <div id="admin-panel-exam" class="hidden max-w-2xl space-y-4">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-navy-900 mb-1">وضع الاختبار</label>
+                <select id="set-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="exam">وضع الامتحان</option>
+                  <option value="practice">وضع التدريب</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-navy-900 mb-1">نطاق الفصول</label>
+                <select id="set-scope" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="both">الفصلين الأول والثاني</option>
+                  <option value="1">الفصل الأول فقط</option>
+                  <option value="2">الفصل الثاني فقط</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-navy-900 mb-1">عدد الأسئلة</label>
+                <select id="set-qcount" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="all">كل الأسئلة</option>
+                  <option value="10">10 أسئلة</option>
+                  <option value="15">15 سؤالًا</option>
+                  <option value="20">20 سؤالًا</option>
+                  <option value="30">30 سؤالًا</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between cursor-pointer pt-2">
+              <div>
+                <div class="font-extrabold text-sm text-navy-900">فتح الاختبار للطلاب</div>
+                <div class="text-xs text-slate-500">إغلاق الاختبار يمنع بدء محاولات جديدة</div>
+              </div>
+              <input type="checkbox" id="set-exam-open" class="w-5 h-5 accent-navy-900" />
+            </label>
+
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="font-extrabold text-sm text-navy-900">السماح بمراجعة الإجابات بعد التسليم</div>
+                <div class="text-xs text-slate-500">إظهار الإجابات الصحيحة والتفسير في صفحة نتيجة الطالب</div>
+              </div>
+              <input type="checkbox" id="set-allow-review" class="w-5 h-5 accent-navy-900" />
+            </label>
+
+            <div>
+              <label class="block font-extrabold text-sm text-navy-900 mb-1">زمن الاختبار (بالدقائق)</label>
+              <input type="number" id="set-duration" min="5" max="180" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white" />
+            </div>
+
+            <button type="button" onclick="saveAdminSettings()" class="px-5 py-2.5 rounded-xl hero-gradient text-white text-xs font-bold">حفظ إعدادات الاختبار</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: QUESTIONS BANK -->
+        <div id="admin-panel-questions" class="hidden space-y-5">
+          <form onsubmit="saveAdminQuestion(event)" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-sm text-navy-900" id="qform-title">إضافة سؤال جديد إلى البنك</h4>
+              <button type="button" onclick="seedDefaultQuestionsToCloud()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">
+                <i class="fa-solid fa-upload ml-1"></i> مزامنة الأسئلة الافتراضية (55) إلى Firestore
+              </button>
+            </div>
+            <input type="hidden" id="edit-q-id" />
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="new-q-type" onchange="toggleAdminQuestionTypeFields()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="mcq">اختيار من متعدد</option>
+                <option value="tf">صح / خطأ</option>
+                <option value="distinguish">ميّز</option>
+                <option value="mention">اذكر</option>
+                <option value="specify">حدّد</option>
+              </select>
+              <select id="new-q-chapter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="1">الفصل الأول</option>
+                <option value="2">الفصل الثاني</option>
+              </select>
+              <select id="new-q-diff" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="سهل">سهل</option>
+                <option value="متوسط">متوسط</option>
+                <option value="متقدم">متقدم</option>
+              </select>
+              <input type="text" id="new-q-ref" placeholder="المرجع (مثال: الفصل 1 - ص 12)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            </div>
+            <textarea id="new-q-text" required rows="2" placeholder="اكتب نص السؤال هنا (مثال: ميّز بين... / اذكر... / حدّد...)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"></textarea>
+            <div id="new-q-options-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="new-q-opt0" placeholder="الاختيار (أ)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              <input type="text" id="new-q-opt1" placeholder="الاختيار (ب)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              <input type="text" id="new-q-opt2" placeholder="الاختيار (ج)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              <input type="text" id="new-q-opt3" placeholder="الاختيار (د)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            </div>
+            <div id="new-q-ans-wrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="new-q-ans" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="0">الإجابة الصحيحة: (أ)</option>
+                <option value="1">الإجابة الصحيحة: (ب)</option>
+                <option value="2">الإجابة الصحيحة: (ج)</option>
+                <option value="3">الإجابة الصحيحة: (د)</option>
+              </select>
+              <input type="text" id="new-q-exp" placeholder="التفسير العلمي (اختياري)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            </div>
+            <div id="new-q-essay-wrap" class="hidden space-y-2">
+              <textarea id="new-q-model-answer" rows="2" placeholder="الإجابة النموذجية للسؤال (ميّز / اذكر / حدّد)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+              <input type="text" id="new-q-keywords" placeholder="الكلمات المفتاحية للتصحيح التلقائي (مفصولة بفاصلة، مثال: نظري، تطبيقي، معرفة)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">حفظ السؤال</button>
+              <button type="button" onclick="resetQuestionForm()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+            </div>
+          </form>
+
+          <!-- Search & Filter Questions -->
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="q-search" oninput="renderAdminDashboard()" placeholder="بحث في نص السؤال أو المرجع..."
+              class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white" />
+            <select id="q-filter-type" onchange="renderAdminDashboard()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="all">كل الأنواع</option>
+              <option value="mcq">اختيار من متعدد</option>
+              <option value="tf">صح / خطأ</option>
+              <option value="distinguish">ميّز</option>
+              <option value="mention">اذكر</option>
+              <option value="specify">حدّد</option>
+            </select>
+            <select id="q-filter-chapter" onchange="renderAdminDashboard()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="all">كل الفصول</option>
+              <option value="1">الفصل الأول</option>
+              <option value="2">الفصل الثاني</option>
+            </select>
+          </div>
+    const ESSAY_QUESTIONS = [
+      {
+        id: 'q56',
+        type: 'distinguish',
+        chapter: '1',
+        diff: 'متوسط',
+        ref: 'الفصل 1 - ص 5–7',
+        question: 'ميّز بين البحث النظري والبحث التطبيقي من حيث الهدف والمجال.',
+        options: [],
+        correct: null,
+        modelAnswer: 'البحث النظري يهدف لإشباع حاجة المعرفة وتطوير المفاهيم، بينما البحث التطبيقي يبدأ بمشكلة عملية لإيجاد حل مباشر.',
+        keywords: ['نظري', 'تطبيقي', 'معرفة', 'مشكلة', 'حل'],
+        explanation: 'غالبًا ما يتكامل البحثان في الممارسة العلمية.'
+      },
+      {
+        id: 'q57',
+        type: 'mention',
+        chapter: '1',
+        diff: 'سهل',
+        ref: 'الفصل 1 - ص 15',
+        question: 'اذكر الأهداف الأربعة المشتركة للبحث العلمي.',
+        options: [],
+        correct: null,
+        modelAnswer: 'وصف الظواهر، تفسير الظواهر، التنبؤ بالظواهر، والضبط أو السيطرة.',
+        keywords: ['وصف', 'تفسير', 'تنبؤ', 'ضبط', 'سيطرة'],
+        explanation: 'تتدرج هذه الأهداف من رصد الظاهرة إلى التحكم بعواملها.'
+      },
+      {
+        id: 'q58',
+        type: 'specify',
+        chapter: '2',
+        diff: 'سهل',
+        ref: 'الفصل 2 - ص 43',
+        question: 'حدّد المرحلة الأولى والمرحلة الأخيرة من مراحل البحث العلمي.',
+        options: [],
+        correct: null,
+        modelAnswer: 'المرحلة الأولى هي الشعور بالمشكلة، والمرحلة الأخيرة هي كتابة التقرير.',
+        keywords: ['الشعور بالمشكلة', 'المشكلة', 'كتابة التقرير', 'التقرير'],
+        explanation: 'تبدأ العملية البحثية بتحسس المشكلة وتنتهي بتوثيق النتائج.'
+      },
+      {
+        id: 'q59',
+        type: 'distinguish',
+        chapter: '1',
+        diff: 'متقدم',
+        ref: 'الفصل 1 - ص 33',
+        question: 'ميّز بين الاستقراء والاستنباط في التفكير العلمي.',
+        options: [],
+        correct: null,
+        modelAnswer: 'الاستقراء ينتقل من الملاحظات الجزئية إلى التعميم، بينما الاستنباط ينطلق من القواعد والنظريات لاختبار الفرضيات.',
+        keywords: ['استقراء', 'استنباط', 'ملاحظة', 'تعميم', 'نظريات', 'فرضيات'],
+        explanation: 'الجمع بينهما يشكل أساس التفكير التأملي.'
+      },
+      {
+        id: 'q60',
+        type: 'specify',
+        chapter: '2',
+        diff: 'متوسط',
+        ref: 'الفصل 2 - ص 60',
+        question: 'حدّد المتغير الذي يُحدث فيه الباحث تغييرًا متعمدًا في المنهج التجريبي.',
+        options: [],
+        correct: null,
+        modelAnswer: 'المتغير المستقل لقياس أثره على المتغير التابع.',
+        keywords: ['المتغير المستقل', 'مستقل', 'تابع'],
+        explanation: 'يُضبط الباحث المتغير المستقل لملاحظة استجابة المتغير التابع.'
+      }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      ...BASE_MCQ_QUESTIONS,
+      ...ESSAY_QUESTIONS
+    ];
+
+    const QUESTION_TYPE_LABELS = {
+      mcq: 'اختيار من متعدد',
+      tf: 'صح / خطأ',
+      distinguish: 'ميّز',
+      mention: 'اذكر',
+      specify: 'حدّد',
+    };
+
+    function isEssayType(type) {
+      return type === 'distinguish' || type === 'mention' || type === 'specify';
+    }
+
+    function evaluateEssayAnswer(q, answerText) {
+      const clean = (answerText || '').trim().toLowerCase();
+      const keywords = Array.isArray(q.keywords) && q.keywords.length
+        ? q.keywords
+        : (q.modelAnswer || '').split(/[\s،,.-]+/).filter(w => w.length >= 3).slice(0, 5);
+      if (!clean || !keywords.length) return { isCorrect: false, matched: 0, total: keywords.length };
+      let matched = 0;
+      keywords.forEach(kw => {
+        if (clean.includes(String(kw).trim().toLowerCase())) matched++;
+      });
+      const ratio = matched / keywords.length;
+      return { isCorrect: ratio >= 0.4, matched, total: keywords.length };
+    }
+    match /mid_platform_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /mid_platform_questions/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /mid_platform_results/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto bg-navy-950 text-sky-100/80 py-5 px-4 border-t border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div class="font-bold text-white">منصة اختبار الميد الجماعي • مساق أساليب البحث العلمي</div>
+      <div>إعداد وتنسيق: <span class="text-amber-400 font-extrabold">محمود محمد عوض</span> © 2026</div>
+    </div>
+  </footer>
+
+  <!-- SUBMIT MODAL -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-circle-question"></i>
+      </div>
+      <h3 class="text-xl font-black text-navy-900">تأكيد تسليم الإجابات</h3>
+      <p id="submit-modal-msg" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeSubmitModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">العودة</button>
+        <button type="button" onclick="finalizeExam()" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">تأكيد التسليم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl border border-slate-100 space-y-5 fade-in">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl hero-gradient text-amber-400 flex items-center justify-center text-2xl shadow-lg">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-xl font-black text-navy-900">بوابة دخول المسؤول</h3>
+        <p class="text-xs text-slate-500 font-medium leading-relaxed">
+          أدخل كلمة مرور المسؤول المعتمدة للوصول إلى لوحة التحكم.
+        </p>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+          <div class="relative">
+            <input type="password" id="admin-password-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()"
+              class="w-full px-4 pl-11 py-3 rounded-2xl border-2 border-slate-200 focus:border-navy-800 focus:outline-none text-sm font-bold bg-slate-50 focus:bg-white" />
+            <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-800" title="إظهار / إخفاء كلمة المرور">
+              <i id="admin-pw-eye" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeAdminGate()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+        <button type="button" onclick="verifyAdminLogin()" class="flex-1 py-3 rounded-2xl hero-gradient text-white font-extrabold text-sm shadow-md">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE CONFIG MODAL (للمسؤول فقط) -->
+  <div id="firebase-config-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-black text-navy-900 flex items-center gap-2">
+          <i class="fa-solid fa-database text-sky-600"></i> إعدادات الربط السحابي (Firebase)
+        </h3>
+        <button type="button" onclick="closeFirebaseModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        الصق كائن <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> من Firebase Console. تُحفظ المفاتيح في الجلسة الحالية، وفي حال عدم ضبطها يعمل الاختبار بالوضع التشغيلي الاحتياطي.
+      </p>
+      <textarea id="firebase-config-input" rows="8" dir="ltr" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project-id",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full p-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-xs font-mono bg-slate-50"></textarea>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeFirebaseModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+        <button type="button" onclick="applyFirebaseConfigFromModal()" class="flex-1 py-2.5 rounded-xl hero-gradient text-white font-bold text-xs">حفظ وتفعيل الربط السحابي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE MODULE -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FB_SESSION_KEY = 'mid_platform_fb_cfg_session_v1';
+    const ADMIN_SESSION_KEY = 'mid_platform_admin_auth_v1';
+    let fbAuth = null;
+    let fbDb = null;
+    let unsubList = [];
+
+    function hasSessionAdminFlag() {
+      try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch { return false; }
+    }
+
+    function setSessionAdminFlag(active) {
+      try {
+        if (active) sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch {}
+    }
+
+    function getSessionFirebaseConfig() {
+      try {
+        const raw = sessionStorage.getItem(FB_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.apiKey && parsed.projectId) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function updateCloudUI(connected) {
+      const label = document.getElementById('admin-cloud-status-label');
+      if (label) {
+        label.textContent = connected ? 'الحالة: متصل بـ Firebase (Firestore + Auth)' : 'الحالة: وضع تشغيلي احتياطي (غير مرتبط بـ Firebase)';
+      }
+      const warn = document.getElementById('admin-cloud-warning');
+      if (warn) warn.classList.toggle('hidden', !!connected);
+    }
+
+    function cleanupListeners() {
+      unsubList.forEach(fn => { try { fn(); } catch {} });
+      unsubList = [];
+    }
+
+    function bindResultsListener() {
+      if (!fbDb || !window.state.isAdmin) return;
+      unsubList.push(onSnapshot(collection(fbDb, 'mid_platform_results'), (snap) => {
+        window.state.results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!document.getElementById('view-admin').classList.contains('hidden')) {
+          window.renderAdminDashboard();
+        }
+      }, () => {}));
+    }
+
+    async function initFirebaseSync() {
+      cleanupListeners();
+      const cfg = getSessionFirebaseConfig();
+      if (!cfg) {
+        window.state.cloudConnected = false;
+        updateCloudUI(false);
+        return;
+      }
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+        window.state.cloudConnected = true;
+        updateCloudUI(true);
+
+        unsubList.push(onAuthStateChanged(fbAuth, (user) => {
+          const adminActive = hasSessionAdminFlag() || !!user;
+          window.state.isAdmin = adminActive;
+          window.state.adminEmail = user ? (user.email || 'جلسة مسؤول موثقة') : (adminActive ? 'جلسة مسؤول' : '');
+          const emailEl = document.getElementById('adm-user-email');
+          if (emailEl) {
+            emailEl.textContent = adminActive
+              ? 'حالة الجلسة: مسؤول مفعل (مرتبط بـ Firebase Auth)'
+              : 'إدارة المشاركين والنتائج، بنك الأسئلة، وإعدادات الاختبار';
+          }
+          if (adminActive) {
+            bindResultsListener();
+          } else {
+            window.state.results = [];
+          }
+          if (!document.getElementById('view-admin').classList.contains('hidden')) {
+            window.renderAdminDashboard();
+          }
+        }));
+
+        unsubList.push(onSnapshot(doc(fbDb, 'mid_platform_settings', 'global'), (snap) => {
+          if (snap.exists()) {
+            window.state.settings = { ...window.DEFAULT_SETTINGS, ...snap.data() };
+            window.updateWelcomeStats();
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+              window.renderAdminDashboard();
+            }
+          }
+        }, () => {}));
+
+        unsubList.push(onSnapshot(collection(fbDb, 'mid_platform_questions'), (snap) => {
+          if (!snap.empty) {
+            window.state.questions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            window.updateWelcomeStats();
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+              window.renderAdminDashboard();
+            }
+          }
+        }, () => {}));
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        window.state.cloudConnected = false;
+        updateCloudUI(false);
+        window.showToast('تعذر الاتصال بالخادم، يعمل الاختبار بالوضع الاحتياطي', 'warning');
+      }
+    }
+
+    window.CloudBridge = {
+      isEnabled: () => !!window.state.cloudConnected && !!fbDb,
+      saveAttemptDraft: async (attemptId, payload) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await setDoc(doc(fbDb, 'mid_platform_attempts', attemptId), payload, { merge: true });
+      },
+      saveResult: async (record) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await setDoc(doc(fbDb, 'mid_platform_results', record.id), record);
+      },
+      deleteResult: async (id) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await deleteDoc(doc(fbDb, 'mid_platform_results', id));
+      },
+      resetResults: async (ids) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await Promise.all(ids.map(id => deleteDoc(doc(fbDb, 'mid_platform_results', id))));
+      },
+      saveQuestion: async (q) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await setDoc(doc(fbDb, 'mid_platform_questions', q.id), q);
+      },
+      seedQuestions: async (questions) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await Promise.all(questions.map(q => setDoc(doc(fbDb, 'mid_platform_questions', q.id), q)));
+      },
+      deleteQuestion: async (id) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await deleteDoc(doc(fbDb, 'mid_platform_questions', id));
+      },
+      saveSettings: async (settings) => {
+        if (!window.state.cloudConnected || !fbDb) return;
+        await setDoc(doc(fbDb, 'mid_platform_settings', 'global'), settings, { merge: true });
+      },
+      signInAdminSession: async () => {
+        setSessionAdminFlag(true);
+        if (fbAuth && !fbAuth.currentUser) {
+          try { await signInAnonymously(fbAuth); } catch {}
+        }
+        bindResultsListener();
+      },
+      signOutAdmin: async () => {
+        setSessionAdminFlag(false);
+        if (fbAuth) { try { await signOut(fbAuth); } catch {} }
+      },
+      saveConfig: (rawText) => {
+        let cleaned = rawText.trim();
+        const eqIdx = cleaned.indexOf('{');
+        const lastIdx = cleaned.lastIndexOf('}');
+        if (eqIdx !== -1 && lastIdx !== -1) {
+          cleaned = cleaned.slice(eqIdx, lastIdx + 1);
+          cleaned = cleaned.replace(/([{,]\s*)([A-Za-z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        }
+        const parsed = JSON.parse(cleaned);
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error('يجب أن يحتوي الإعداد على apiKey و projectId');
+        }
+        sessionStorage.setItem(FB_SESSION_KEY, JSON.stringify(parsed));
+        initFirebaseSync();
+      },
+      clearConfig: () => {
+        sessionStorage.removeItem(FB_SESSION_KEY);
+        setSessionAdminFlag(false);
+        cleanupListeners();
+        fbDb = null;
+        fbAuth = null;
+        window.state.cloudConnected = false;
+        window.state.isAdmin = false;
+        updateCloudUI(false);
+      },
+      getSessionConfigText: () => {
+        try {
+          const raw = sessionStorage.getItem(FB_SESSION_KEY);
+          return raw ? JSON.stringify(JSON.parse(raw), null, 2) : '';
+        } catch { return ''; }
+      },
+    };
+
+    window.addEventListener('DOMContentLoaded', initFirebaseSync);
+  </script>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const DEFAULT_QUESTIONS = [
+      { id: 'q1', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 2', question: 'يُعرَّف البحث بأنه طريقة منظمة أو فحص استفساري منظم يهدف إلى:', options: ['اكتشاف حقائق جديدة والتثبت من حقائق قديمة والعلاقات التي تحكمها', 'جمع الآراء الشخصية وتعميمها دون اختبار', 'تأييد التقاليد والأعراف السائدة في المجتمع فقط', 'نسخ المعلومات المتوفرة في الكتب دون تحليل'], correct: 0, explanation: 'البحث طريقة منظمة لاكتشاف الحقائق الجديدة والتثبت من القديمة والعلاقات أو القوانين التي تحكمها.' },
+      { id: 'q2', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 3', question: 'في تشبيه البحث العلمي الوارد في المادة، يُشبَّه البحث بـ ........ والباحث بـ ........:', options: ['الكتاب والكاتب', 'التمثال والنحات', 'الخريطة والرحالة', 'الآلة والمهندس'], correct: 1, explanation: 'يُشبَّه البحث بالتمثال والباحث بالنحات الذي يجهد نفسه مثابرة لإبراز تمثاله بدقة وأمانة.' },
+      { id: 'q3', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 3', question: 'أي من العبارات التالية تعكس النظرة الصحيحة للبحث العلمي كما ورد في الفصل الأول؟', options: ['البحث غاية في حد ذاته وليس وسيلة', 'البحث وسيلة وليس غاية', 'البحث بديل عن الخبرة العلمية بالكامل', 'البحث يقتصر على العلوم الطبيعية فقط'], correct: 1, explanation: 'البحث وسيلة وليس غاية لدراسة ظاهرة أو مشكلة والوصول إلى نتيجة أو حل.' },
+      { id: 'q4', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 5', question: 'ما هو الدافع الرئيسي وراء «البحث النظري»؟', options: ['إيجاد حل فوري لمشكلة تسويقية أو إنتاجية', 'إشباع حاجة الباحث للمعرفة وتطوير المفاهيم النظرية دون النظر لتطبيقها المباشر', 'اختبار فعالية دواء جديد في المختبرات', 'معالجة شكاوى العملاء اليومية'], correct: 1, explanation: 'البحث النظري يهدف لإشباع حاجة المعرفة وتوضيح الغموض وتطوير المفاهيم النظرية.' },
+      { id: 'q5', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 6', question: 'البحث الذي تجريه الشركات لإيجاد حلول لمشاكل التسويق أو الإنتاج يُعد مثالاً على:', options: ['البحث النظري البحت', 'البحث العلمي التطبيقي', 'البحث التاريخي فقط', 'البحث الفلسفي'], correct: 1, explanation: 'البحث التطبيقي يبدأ بمشكلة عملية قائمة ويهدف لإيجاد علاج أو حل لها.' },
+      { id: 'q6', chapter: '1', diff: 'متقدم', ref: 'الفصل 1 - ص 7', question: 'لماذا يُعتبر تقسيم البحث إلى نظري وتطبيقي تقسيماً «مثالياً وخيالياً إلى حد ما»؟', options: ['لأن البحث النظري لا فائدة منه إطلاقاً', 'لأن معظم البحوث العلمية في الواقع تكون مزيجاً من النظرية والتطبيق', 'لأن البحث التطبيقي لا يحتاج إلى خلفية نظرية', 'لأن العلوم الإنسانية لا تستخدم البحث التطبيقي'], correct: 1, explanation: 'معظم البحوث العلمية مزيج من النظرية والتطبيق، والبحث النظري يشكل أساساً للتطبيقية.' },
+      { id: 'q7', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 8', question: 'تُقسَّم طرائق البحث من حيث «طبيعة البيانات» إلى:', options: ['ميدانية ومخبرية', 'استنتاجية واستقرائية', 'نوعية وكمية', 'وصفية وتنبؤية'], correct: 2, explanation: 'من حيث طبيعة البيانات تُقسم إلى نوعية وكمية.' },
+      { id: 'q8', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 11', question: 'ما هي أول مراحل تطور البحث العلمي بالمعنى المعروف حالياً؟', options: ['مرحلة السلطة والتقاليد', 'مرحلة التجربة والخطأ', 'مرحلة التكهن والجدل', 'الطريقة العلمية'], correct: 1, explanation: 'مرحلة التجربة والخطأ هي أول مراحل تطور البحث العلمي.' },
+      { id: 'q9', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 12', question: 'المرحلة التي يستشهد فيها الباحث بأفعال وآراء قادة الماضي للبت في موضوع معين هي:', options: ['مرحلة التجربة والخطأ', 'مرحلة السلطة والتقاليد', 'مرحلة التكهن والجدل', 'الطريقة العلمية'], correct: 1, explanation: 'في مرحلة السلطة والتقاليد يستشهد الباحث بأفعال وآراء قادة الماضي.' },
+      { id: 'q10', chapter: '1', diff: 'متقدم', ref: 'الفصل 1 - ص 13', question: 'يُعد كتاب «ثروة الأمم» لآدم سميث مثالاً على مرحلة:', options: ['التجربة والخطأ', 'السلطة والتقاليد', 'التكهن والجدل', 'الطريقة العلمية المخبرية'], correct: 2, explanation: 'مرحلة التكهن والجدل تعتمد على المناظرات والجدل والمنطق.' },
+      { id: 'q11', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 14', question: 'تتميز «الطريقة العلمية» بأنها شائعة الاستخدام في العلوم الطبيعية وتقوم بشكل رئيسي على:', options: ['إجراء التجارب لاختبار الفرضيات بالبيانات', 'الاعتماد المطلق على أقوال السابقين', 'التكهن النظري دون جمع بيانات', 'الانتظار العشوائي لحدوث الظاهرة'], correct: 0, explanation: 'الطريقة العلمية تقوم على وضع فرضية وجمع البيانات وإجراء التجارب.' },
+      { id: 'q12', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 15', question: 'أي من الآتي ليس من الأهداف الأربعة المشتركة للبحث العلمي؟', options: ['وصف الظواهر', 'تفسير الظواهر', 'تبرير التقاليد الاجتماعية', 'الضبط أو السيطرة على الظواهر'], correct: 2, explanation: 'أهداف البحث هي: الوصف، التفسير، التنبؤ، والضبط أو السيطرة.' },
+      { id: 'q13', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 16', question: 'جمع البيانات المتعلقة بأعداد العاطلين عن العمل ومعدلات الجرائم وتصنيفها مثال على:', options: ['وصف الظواهر', 'تفسير الظواهر', 'التنبؤ بالظواهر', 'الضبط والسيطرة'], correct: 0, explanation: 'الوصف هو جمع البيانات وتصنيفها وترتيبها كخطوة أولى.' },
+      { id: 'q14', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 17', question: 'معرفة أسباب ارتفاع نسبة البطالة أو العوامل المؤدية لارتفاع الجرائم تمثل هدف:', options: ['وصف الظواهر', 'تفسير الظواهر', 'التنبؤ بالظواهر', 'جمع البيانات الأولية'], correct: 1, explanation: 'تفسير الظواهر يتضمن اكتشاف الأسباب والعلاقات المؤدية لحدوثها.' },
+      { id: 'q15', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 18-19', question: 'لماذا يكون التنبؤ والضبط أصعب نسبياً في العلوم الاجتماعية والإنسانية؟', options: ['لعدم وجود باحثين متخصصين', 'لتعقد الظواهر الاجتماعية وتعدد العوامل التي تحكمها وصعوبة ضبطها', 'لأن العلوم الاجتماعية لا تحتاج بيانات', 'لأن الظواهر الطبيعية دائمة التغير'], correct: 1, explanation: 'لتعقد الظواهر الاجتماعية وتعدد المتغيرات التي تحكم السلوك الإنساني.' },
+      { id: 'q16', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 20', question: 'تُصنَّف صفة «التواضع وعدم مهاجمة الآخرين بشكل شخصي» ضمن:', options: ['الصفات الخلقية للباحث', 'الصفات العلمية الخاصة', 'الصفات العلمية العامة', 'ميزات المنهج العلمي'], correct: 0, explanation: 'الصفات الخلقية تتعلق بالباحث كإنسان.' },
+      { id: 'q17', chapter: '1', diff: 'متقدم', ref: 'الفصل 1 - ص 22', question: 'المقصود بـ «الشك العلمي» (شك الجاحظ وديكارت) هو:', options: ['رفض جميع الحقائق السابقة مطلقاً', 'الشك الذي يقود إلى التثبت وجمع الأدلة والقرائن', 'الشك في نوايا الباحثين الآخرين', 'التردد الدائم'], correct: 1, explanation: 'الشك العلمي يقود إلى التثبت وجمع الأدلة للحكم على الفرضية.' },
+      { id: 'q18', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 23', question: 'أي من التالي يُعد من «الصفات العلمية الخاصة» للباحث؟', options: ['قوة الذاكرة والحافظة', 'سعة الخيال وملكة الابتكار', 'معرفة جمهور المبحوثين والإلمام بأساليب البحث', 'التواضع والصبر'], correct: 2, explanation: 'تشمل معرفة موضوع البحث، الإلمام بأساليب البحث، ومعرفة جمهور المبحوثين.' },
+      { id: 'q19', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 28', question: 'وفقاً لمثال «الموضوعية»، أي العبارتين التاليتين تُعد عبارة موضوعية؟', options: ['«علي طالب خلوق»', '«يبلغ طول علي 175 سم»', '«علي شخص لطيف»', '«علي يبدو ذكياً»'], correct: 1, explanation: 'الطول حقيقة قابلة للقياس الموضوعي بخلاف الحكم الذاتي.' },
+      { id: 'q20', chapter: '1', diff: 'متقدم', ref: 'الفصل 1 - ص 29', question: 'ما المقصود بـ «السلطة الدغماطيقية»؟', options: ['سلطة القوانين الفيزيائية', 'فرض أفكار ومعتقدات باعتبارها حقائق مطلقة لا تقبل النقاش أو النقد', 'الاسترشاد المتوازن بالتراث', 'المناقشة العلمية المفتوحة'], correct: 1, explanation: 'هي فرض أفكار ومعتقدات كحقائق مطلقة لا تقبل النقاش.' },
+      { id: 'q21', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 31', question: 'يُقصد بخاصية «التعميم» في المنهج العلمي:', options: ['إلغاء الفروق الفردية', 'تعميم نتائج العينة على المجتمع الذي أُخذت منه', 'استخدام منهج واحد في كل التخصصات', 'الاعتماد على الخبرة الشخصية'], correct: 1, explanation: 'تعميم نتائج العينة على المجتمع والخروج بقواعد عامة.' },
+      { id: 'q22', chapter: '1', diff: 'متقدم', ref: 'الفصل 1 - ص 33', question: 'يُعرف الجمع بين الاستنباط والاستقراء باسم:', options: ['التفكير التأملي', 'السلطة الدغماطيقية', 'الملاحظة العرضية', 'التجريب المعملي'], correct: 0, explanation: 'عناصر التفكير التأملي هما الاستنباط والاستقراء.' },
+      { id: 'q23', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 33', question: 'الفرق بين الاستقراء والاستنباط هو أن:', options: ['الاستقراء يبدأ بالنظريات والاستنباط بالملاحظة', 'الاستقراء يبدأ بالملاحظة للتعميم والاستنباط يبدأ بالنظريات لاختبار الفرضيات', 'كلاهما يعتمد على السلطة', 'الاستنباط لا يحتاج بيانات'], correct: 1, explanation: 'الاستقراء يبدأ بالملاحظة للتعميم، والاستنباط يبدأ بالنظريات لاستنباط الفرضيات.' },
+      { id: 'q24', chapter: '1', diff: 'سهل', ref: 'الفصل 1 - ص 34', question: 'تعني خاصية «المرونة» في المنهج العلمي:', options: ['تغيير النتائج حسب الرغبة', 'القابلية للتعدد والتنوع لتلاءم تنوع العلوم والمشاكل', 'التساهل في الصدق والثبات', 'الاستغناء عن القواعد'], correct: 1, explanation: 'المرونة هي القابلية للتعدد والتنوع لملاءمة طبيعة العلوم.' },
+      { id: 'q25', chapter: '1', diff: 'متوسط', ref: 'الفصل 1 - ص 36-37', question: 'من صعوبات تطبيق المنهج العلمي في البحوث الاجتماعية:', options: ['بساطة السلوك الإنساني', 'تعقيد الظواهر الاجتماعية لأن الإنسان محورها', 'سهولة عزل المتغيرات', 'التجانس التام'], correct: 1, explanation: 'الإنسان محور العلوم الاجتماعية وهو أكثر الكائنات تعقيداً.' },
+      { id: 'q26', chapter: '1', diff: 'متقدم', ref: 'الفصل 1 - ص 40', question: 'المقصود بـ «فقدان التجانس في الظواهر الاجتماعية» أن:', options: ['ليس لها أي سمات مشتركة', 'للظواهر شخصيتها المنفردة وغير المتكررة مما يجعل التجانس التام بعيد المنال', 'الباحثين غير متجانسين', 'المغتربين لا يحنون للوطن'], correct: 1, explanation: 'التجانس التام بعيد المنال رغم وجود بعض السمات المشتركة.' },
+      { id: 'q27', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 43', question: 'ما هي المرحلة الأولى من مراحل البحث العلمي العشر؟', options: ['صياغة الفروض', 'الشعور بالمشكلة', 'استطلاع الدراسات السابقة', 'تصميم البحث'], correct: 1, explanation: 'تبدأ المراحل بالشعور بالمشكلة.' },
+      { id: 'q28', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 43', question: 'ما هي المرحلة النهائية في مراحل البحث العلمي؟', options: ['عرض البيانات', 'تحليل البيانات', 'كتابة التقرير', 'جمع البيانات'], correct: 2, explanation: 'المرحلة العاشرة هي كتابة التقرير.' },
+      { id: 'q29', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 44', question: 'مشكلة البحث العلمي هي:', options: ['تساؤل حول موضوع غامض يحتاج تفسيراً وتزول بتفسيرها', 'مشكلة لا يمكن حلها', 'نفس مشاكل الحياة العادية دائماً', 'موضوع لا يحتاج إيضاحاً'], correct: 0, explanation: 'مشكلة البحث هي موضوع الدراسة وتساؤل يحتاج إلى تفسير.' },
+      { id: 'q30', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 45-47', question: 'أي من الآتي ليس من منابع مشكلة البحث؟', options: ['الخبرة الشخصية', 'القراءة الناقدة الحقيقية', 'البحوث السابقة', 'التقاليد والأحكام الذاتية فقط'], correct: 3, explanation: 'المنابع هي: الخبرة الشخصية، القراءة الناقدة، والبحوث السابقة.' },
+      { id: 'q31', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 48-49', question: 'عند تحديد مشكلة البحث يجب أن تكون:', options: ['غير قابلة للاختبار', 'قابلة للبحث، أصيلة، وفي حدود إمكانيات الباحث', 'تكراراً حرفياً لدراسة سابقة', 'كبيرة جداً للمبتدئ'], correct: 1, explanation: 'يجب أن تكون قابلة للبحث، أصيلة، ومناسبة لقدرات الباحث.' },
+      { id: 'q32', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 51', question: 'من أهمية «استطلاع الدراسات السابقة»:', options: ['تجنب الأخطاء وعدم التكرار غير المفيد', 'نسخ النتائج السابقة', 'الاستغناء عن الفرضيات', 'تقليل الموضوعية'], correct: 0, explanation: 'توضح الخلفية وتجنب الأخطاء والتكرار غير المفيد.' },
+      { id: 'q33', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 52', question: 'تُعرَّف «الفرضية» بأنها:', options: ['النتيجة النهائية المؤكدة', 'تفسير مقترح ومؤقت أو محتمل للمشكلة', 'أداة جمع بيانات', 'قائمة مراجع'], correct: 1, explanation: 'الفرضية تفسير مقترح مؤقت أو محتمل.' },
+      { id: 'q34', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 52', question: '«لا توجد علاقة بين أسلوب الإشراف والإنتاجية» فرضية بصيغة:', options: ['الإثبات', 'النفي', 'التعميم', 'الاستقراء'], correct: 1, explanation: 'صيغة النفي تنفي وجود علاقة بين المتغيرين.' },
+      { id: 'q35', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 53', question: 'من أهمية الفرضية أنها:', options: ['تمنع تحليل البيانات', 'تنظم جمع البيانات وتمنع العشوائية', 'تلغي تحديد المشكلة', 'تضمن ثبات النتائج مسبقاً'], correct: 1, explanation: 'تضيء الطريق وتنظم جمع البيانات وتحليلها.' },
+      { id: 'q36', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 54', question: 'أي من الآتي ليس من مصادر تكوين الفرضية؟', options: ['الحدس أو التخمين', 'التجارب والملاحظات الشخصية', 'الاستنباط من نظريات', 'السلطة الدغماطيقية'], correct: 3, explanation: 'المصادر هي الحدس، التجارب، النظريات، المنطق، والدراسات السابقة.' },
+      { id: 'q37', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 55', question: 'تشمل خطوة «تصميم البحث»:', options: ['تحديد المنهج، مصادر المعلومات، ووسيلة جمعها', 'الجمع، التحليل، التقرير', 'الوصف، التفسير، التنبؤ', 'الاستبيان، المقابلة، الجداول'], correct: 0, explanation: 'تصميم البحث يشمل المنهج والمصادر ووسيلة الجمع.' },
+      { id: 'q38', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 58', question: 'المنهج الذي يحلل الوقائع السابقة لفهم الحاضر هو:', options: ['الوصفي', 'التاريخي', 'التجريبي', 'دراسة الحالة'], correct: 1, explanation: 'المنهج التاريخي يربط الحاضر بالماضي.' },
+      { id: 'q39', chapter: '2', diff: 'متقدم', ref: 'الفصل 2 - ص 59', question: 'التقارير الإحصائية المنفصلة لا تُعد بحوثاً وصفية لأنها:', options: ['تستخدم أرقاماً', 'لا تربط المتغيرات ببعضها ولا تكشف العوامل المسببة', 'تُجمع من مصادر أولية', 'تخلو من الجداول'], correct: 1, explanation: 'البحث الوصفي يتجاوز الوصف إلى تشخيص العوامل والعلاقات.' },
+      { id: 'q40', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 60', question: 'في المنهج التجريبي، المتغير الذي يُحدث فيه الباحث تغييراً متعمداً هو:', options: ['التابع', 'المستقل', 'العشوائي', 'الوصفي'], correct: 1, explanation: 'يُغير المتغير المستقل لقياس أثره على المتغير التابع.' },
+      { id: 'q41', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 61', question: 'من عيوب التجارب المعملية أن نتائجها غالباً:', options: ['غير دقيقة', 'مصطنعة لاختلاف بيئة المعمل عن الواقع', 'صعبة التكرار', 'بلا متغير مستقل'], correct: 1, explanation: 'بيئة المختبر تختلف عن البيئة الفعلية.' },
+      { id: 'q42', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 62', question: 'تغيير أسلوب الإشراف وقياس أثره على الإنتاجية مثال على:', options: ['التجارب المعملية', 'التجارب الميدانية', 'المنهج التاريخي', 'دراسة الحالة'], correct: 1, explanation: 'تتم في المكان الطبيعي للظاهرة.' },
+      { id: 'q43', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 63-64', question: 'من المآخذ على منهج «دراسة الحالة»:', options: ['قلة البيانات', 'صعوبة تعميم النتائج وانخفاض الموضوعية', 'عدم صلاحيتها للحالات الشاذة', 'كبر حجم العينة'], correct: 1, explanation: 'حالاتها محدودة وغالباً شاذة مع تفاعل مباشر.' },
+      { id: 'q44', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 66', question: 'الكتب والدوريات المنشورة وتُستخدم فيها طريقة تحليل المحتوى هي:', options: ['مصادر أولية', 'مصادر جاهزة', 'وسائل ملاحظة', 'عينات طبقية'], correct: 1, explanation: 'المصادر الجاهزة محفوظة في المكتبات والدوريات.' },
+      { id: 'q45', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 67', question: 'تُجمع البيانات من «المصادر الأولية» عبر:', options: ['تحليل المحتوى فقط', 'الملاحظة والمقابلة الشخصية والاستبيان', 'الفهارس', 'التقارير القديمة'], correct: 1, explanation: 'تُجمع مباشرة من الأفراد بالملاحظة أو المقابلة أو الاستبيان.' },
+      { id: 'q46', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 68', question: 'دراسة المجتمع الأصلي بأكمله نادرة بسبب:', options: ['عدم دقتها', 'صعوبة الوصول لكل مفردة والتكاليف الباهظة', 'منعها قانوناً', 'عدم تمثيل العينات'], correct: 1, explanation: 'تتطلب جهداً وتكلفة عالية جداً.' },
+      { id: 'q47', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 69', question: 'تُعرَّف «العينة» بأنها:', options: ['كل المجتمع', 'جزء من المجتمع تُجمع منه البيانات لدراسة خصائص المجتمع', 'فرضية مقترحة', 'جدول بياني'], correct: 1, explanation: 'تدرس الكل عبر جزء ممثل له.' },
+      { id: 'q48', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 71', question: 'العينة التي تعطي كل فرد نفس الفرصة في الاختيار هي:', options: ['العرضية', 'العمدية', 'العشوائية البسيطة', 'المنتظمة'], correct: 2, explanation: 'تحقق تكافؤ الفرص لجميع أفراد المجتمع.' },
+      { id: 'q49', chapter: '2', diff: 'متقدم', ref: 'الفصل 2 - ص 73', question: 'اختيار 300 طالبة و700 طالب من عينة 1000 بنسبة الإناث 30% يمثل عينة:', options: ['عشوائية بسيطة', 'طبقية تناسبية', 'عرضية', 'منتظمة'], correct: 1, explanation: 'تُعطي كل طبقة وزناً يتناسب مع حجمها الحقيقي.' },
+      { id: 'q50', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 74', question: 'فحص عينة ترابية من كل 50 كم مثال على:', options: ['العينة المنتظمة', 'العشوائية البسيطة', 'المقصودة', 'العرضية'], correct: 0, explanation: 'تتصف بانتظام الفترات بين وحدات الاختيار.' },
+      { id: 'q51', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 75', question: 'من أنواع العينات غير العشوائية:', options: ['البسيطة والطبقية', 'العرضية والمقصودة (العمدية)', 'التناسبية والمنتظمة', 'المخبرية والميدانية'], correct: 1, explanation: 'تشمل العرضية والمقصودة.' },
+      { id: 'q52', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 75', question: 'العينة المفيدة في الاستطلاعات الأولية وتُختار بالصدفة هي:', options: ['العرضية', 'الطبقية التناسبية', 'المنتظمة', 'العشوائية البسيطة'], correct: 0, explanation: 'سهلة وقليلة التكلفة للاستطلاعات الأولية.' },
+      { id: 'q53', chapter: '2', diff: 'متوسط', ref: 'الفصل 2 - ص 78-79', question: 'يُقصد بـ «التصنيف» في تحليل البيانات:', options: ['حذف البيانات المخالفة', 'ترتيب البيانات وتقسيمها إلى فئات متشابهة', 'طباعة التقرير', 'إرسال الاستبيان'], correct: 1, explanation: 'وضع المفردات المتشابهة في فئة واحدة.' },
+      { id: 'q54', chapter: '2', diff: 'سهل', ref: 'الفصل 2 - ص 80', question: 'تُعرض البيانات بعد تحليلها باستخدام:', options: ['الجداول والرسوم البيانية', 'المقابلة والملاحظة', 'التجربة والخطأ', 'الفرضيات'], correct: 0, explanation: 'الجداول والرسوم البيانية أبرز أساليب العرض.' },
+      { id: 'q55', chapter: '2', diff: 'متقدم', ref: 'الفصل 2 - ص 81', question: 'يُفضَّل إعادة كتابة مقدمة البحث بعد الانتهاء لأن:', options: ['المقدمة لا تُكتب سابقاً', 'موضوع الدراسة يزداد وضوحاً مع تقدم البحث', 'النتائج تحذف المنهجية', 'القارئ لا يقرأها'], correct: 1, explanation: 'تتضح أبعاد الدراسة أكثر بعد إتمام البحث.' },
+    ];
+
+    const DEFAULT_SETTINGS = {
+      examOpen: true,
+      allowReview: true,
+      durationMinutes: 30,
+      mode: 'exam',
+      scope: 'both',
+      qCount: 'all',
+    };
+
+    const ADMIN_ACCESS_KEY = 'Mahmoudawad@1792006';
+    const FALLBACK_RESULTS_KEY = 'mid_platform_fallback_results_v1';
+
+    function loadFallbackResults() {
+      try {
+        const raw = sessionStorage.getItem(FALLBACK_RESULTS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+
+    function saveFallbackResults(list) {
+      try { sessionStorage.setItem(FALLBACK_RESULTS_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    window.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
+    window.state = {
+      cloudConnected: false,
+      questions: [...DEFAULT_QUESTIONS],
+      results: loadFallbackResults(),
+      settings: { ...DEFAULT_SETTINGS },
+      activeQuiz: null,
+      timerInterval: null,
+      lastResult: null,
+      isAdmin: false,
+      adminEmail: '',
+    };
+
+    function normalizeName(name) {
+      return (name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function updateWelcomeStats() {
+      const qEl = document.getElementById('stat-total-questions');
+      if (qEl) qEl.textContent = window.state.questions.length;
+      const closedBanner = document.getElementById('exam-closed-banner');
+      if (closedBanner) closedBanner.classList.toggle('hidden', !!window.state.settings.examOpen);
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const colors = { info: 'bg-navy-900', success: 'bg-emerald-600', error: 'bg-red-600', warning: 'bg-amber-600' };
+      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold text-white flex items-center gap-2.5 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function navigate(view) {
+      if (view === 'admin' && !window.state.isAdmin) {
+        openAdminGate();
+        return;
+      }
+      ['welcome', 'quiz', 'results', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (view === 'admin') renderAdminDashboard();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    async function startQuiz(e) {
+      e.preventDefault();
+      if (!window.state.settings.examOpen) {
+        showToast('الاختبار مغلق حاليًا من قِبل المسؤول.', 'error');
+        return;
+      }
+
+      const name = document.getElementById('student-name').value.trim();
+      const norm = normalizeName(name);
+      if (window.state.results.some(r => normalizeName(r.studentName) === norm)) {
+        showToast('تم تسجيل مشاركة سابقة بهذا الاسم في الاختبار.', 'warning');
+        return;
+      }
+
+      const mode = window.state.settings.mode || 'exam';
+      const scope = window.state.settings.scope || 'both';
+      const qCount = window.state.settings.qCount || 'all';
+
+      let pool = window.state.questions.filter(q => scope === 'both' ? true : q.chapter === scope);
+      pool = shuffle(pool);
+      const desired = qCount === 'all' ? pool.length : Math.min(parseInt(qCount, 10), pool.length);
+      if (!desired) {
+        showToast('لا توجد أسئلة متاحة في هذا النطاق.', 'error');
+        return;
+      }
+      const selected = pool.slice(0, desired);
+
+      const attemptId = 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      window.state.activeQuiz = {
+        attemptId,
+        studentName: name,
+        mode,
+        scope,
+        qIds: selected.map(q => q.id),
+        answers: {},
+        currentIndex: 0,
+        startedAt: Date.now(),
+        endTime: mode === 'exam' ? Date.now() + (window.state.settings.durationMinutes || 30) * 60000 : null,
+      };
+
+      try {
+        await window.CloudBridge.saveAttemptDraft(attemptId, {
+          studentName: name,
+          mode,
+          scope,
+          startedAt: window.state.activeQuiz.startedAt,
+          answers: {},
+          status: 'in_progress',
+        });
+      } catch {}
+
+      navigate('quiz');
+      renderQuizQuestion();
+      startTimer();
+    }
+
+    function getQuestionById(id) {
+      return window.state.questions.find(q => q.id === id);
+    }
+
+    function renderQuizQuestion() {
+      const quiz = window.state.activeQuiz;
+      if (!quiz) return;
+      const total = quiz.qIds.length;
+      const idx = quiz.currentIndex;
+      const q = getQuestionById(quiz.qIds[idx]);
+      if (!q) return;
+
+      document.getElementById('quiz-q-counter').textContent = `سؤال ${idx + 1} من ${total}`;
+      document.getElementById('quiz-mode-badge').textContent = quiz.mode === 'exam' ? 'وضع الامتحان' : 'وضع التدريب';
+      document.getElementById('quiz-student-badge').textContent = quiz.studentName;
+      document.getElementById('quiz-timer-wrap').classList.toggle('hidden', quiz.mode !== 'exam');
+
+      const pct = Math.round(((idx + 1) / total) * 100);
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+      document.getElementById('quiz-progress-pct').textContent = `${pct}%`;
+      document.getElementById('quiz-answered-count').textContent = `تمت الإجابة على ${Object.keys(quiz.answers).length} من ${total}`;
+
+      document.getElementById('q-chapter-badge').textContent = q.chapter === '1' ? 'الفصل الأول' : 'الفصل الثاني';
+      const qType = q.type || 'mcq';
+      document.getElementById('q-type-badge').textContent = QUESTION_TYPE_LABELS[qType] || 'اختيار من متعدد';
+      document.getElementById('q-diff-badge').textContent = q.diff || 'متوسط';
+      document.getElementById('q-ref-badge').textContent = quiz.mode === 'practice' ? (q.ref || '') : '';
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      const chosen = quiz.answers[q.id];
+      const optsWrap = document.getElementById('quiz-options');
+      const essayWrap = document.getElementById('quiz-essay-wrap');
+      const essayInput = document.getElementById('quiz-essay-input');
+      const essayHint = document.getElementById('quiz-essay-hint');
+      const checkEssayBtn = document.getElementById('btn-check-essay');
+      const fb = document.getElementById('practice-feedback');
+
+      if (isEssayType(qType)) {
+        optsWrap.innerHTML = '';
+        optsWrap.classList.add('hidden');
+        essayWrap.classList.remove('hidden');
+        essayInput.value = typeof chosen === 'string' ? chosen : '';
+        essayHint.textContent = `نمط السؤال: ${QUESTION_TYPE_LABELS[qType]} — يُقيّم تلقائيًا بالكلمات المفتاحية ويمكن مراجعته في لوحة المسؤول.`;
+        checkEssayBtn.classList.toggle('hidden', quiz.mode !== 'practice');
+
+        essayInput.oninput = async () => {
+          quiz.answers[q.id] = essayInput.value;
+          document.getElementById('quiz-answered-count').textContent = `تمت الإجابة على ${Object.keys(quiz.answers).filter(k => String(quiz.answers[k] ?? '').trim() !== '').length} من ${total}`;
+          try {
+            await window.CloudBridge.saveAttemptDraft(quiz.attemptId, {
+              answers: quiz.answers,
+              updatedAt: Date.now(),
+            });
+          } catch {}
+        };
+        fb.classList.add('hidden');
+      } else {
+        essayWrap.classList.add('hidden');
+        optsWrap.classList.remove('hidden');
+        optsWrap.innerHTML = '';
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = 'option-card w-full text-right p-4 rounded-2xl border-2 border-slate-200 bg-white flex items-center gap-3.5 font-semibold text-sm sm:text-base text-slate-800';
+          if (quiz.mode === 'practice' && chosen !== undefined) {
+            if (i === q.correct) cls += ' option-correct';
+            else if (i === chosen && i !== q.correct) cls += ' option-wrong';
+          } else if (chosen === i) {
+            cls += ' option-selected';
+          }
+          btn.className = cls;
+          btn.innerHTML = `<span class="w-9 h-9 shrink-0 rounded-xl bg-slate-100 text-navy-900 font-black flex items-center justify-center border border-slate-200">${letters[i]}</span><span class="flex-1">${opt}</span>`;
+          btn.onclick = async () => {
+            quiz.answers[q.id] = i;
+            renderQuizQuestion();
+            try {
+              await window.CloudBridge.saveAttemptDraft(quiz.attemptId, {
+                answers: quiz.answers,
+                updatedAt: Date.now(),
+              });
+            } catch {}
+          };
+          optsWrap.appendChild(btn);
+        });
+
+        if (quiz.mode === 'practice' && chosen !== undefined) {
+          const ok = chosen === q.correct;
+          fb.className = `mt-5 p-4 rounded-2xl border-2 text-sm leading-relaxed ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-900'}`;
+          fb.innerHTML = `<div class="font-extrabold mb-1">${ok ? 'إجابة صحيحة!' : `إجابة خاطئة. الصحيح (${letters[q.correct]}): ${q.options[q.correct]}`}</div><div class="text-xs opacity-90">${q.explanation || ''} ${q.ref ? `(${q.ref})` : ''}</div>`;
+          fb.classList.remove('hidden');
+        } else {
+          fb.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === total - 1;
+    }
+
+    function checkPracticeEssay() {
+      const quiz = window.state.activeQuiz;
+      if (!quiz) return;
+      const q = getQuestionById(quiz.qIds[quiz.currentIndex]);
+      if (!q || !isEssayType(q.type)) return;
+      const ansText = document.getElementById('quiz-essay-input').value;
+      quiz.answers[q.id] = ansText;
+      const evalRes = evaluateEssayAnswer(q, ansText);
+      const fb = document.getElementById('practice-feedback');
+      fb.className = `mt-5 p-4 rounded-2xl border-2 text-sm leading-relaxed ${evalRes.isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950'}`;
+      fb.innerHTML = `<div class="font-extrabold mb-1">الإجابة النموذجية (${QUESTION_TYPE_LABELS[q.type]}):</div><div class="text-xs sm:text-sm mb-1.5">${q.modelAnswer || q.explanation || ''}</div><div class="text-[11px] opacity-80">تطابق الكلمات المفتاحية: ${evalRes.matched} من ${evalRes.total} ${q.ref ? `• ${q.ref}` : ''}</div>`;
+      fb.classList.remove('hidden');
+    }
+        btn.className = cls;
+        btn.innerHTML = `<span class="w-9 h-9 shrink-0 rounded-xl bg-slate-100 text-navy-900 font-black flex items-center justify-center border border-slate-200">${letters[i]}</span><span class="flex-1">${opt}</span>`;
+        btn.onclick = async () => {
+          quiz.answers[q.id] = i;
+          renderQuizQuestion();
+          try {
+            await window.CloudBridge.saveAttemptDraft(quiz.attemptId, {
+              answers: quiz.answers,
+              updatedAt: Date.now(),
+            });
+          } catch {}
+        };
+        optsWrap.appendChild(btn);
+      });
+
+      const fb = document.getElementById('practice-feedback');
+      if (quiz.mode === 'practice' && chosen !== undefined) {
+        const ok = chosen === q.correct;
+        fb.className = `mt-5 p-4 rounded-2xl border-2 text-sm leading-relaxed ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-900'}`;
+        fb.innerHTML = `<div class="font-extrabold mb-1">${ok ? 'إجابة صحيحة!' : `إجابة خاطئة. الصحيح (${letters[q.correct]}): ${q.options[q.correct]}`}</div><div class="text-xs opacity-90">${q.explanation || ''} ${q.ref ? `(${q.ref})` : ''}</div>`;
+        fb.classList.remove('hidden');
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === total - 1;
+    }
+
+    function prevQuestion() {
+      if (window.state.activeQuiz && window.state.activeQuiz.currentIndex > 0) {
+        window.state.activeQuiz.currentIndex--;
+        renderQuizQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (window.state.activeQuiz && window.state.activeQuiz.currentIndex < window.state.activeQuiz.qIds.length - 1) {
+        window.state.activeQuiz.currentIndex++;
+        renderQuizQuestion();
+      }
+    }
+
+    function startTimer() {
+      clearInterval(window.state.timerInterval);
+      if (!window.state.activeQuiz || window.state.activeQuiz.mode !== 'exam' || !window.state.activeQuiz.endTime) return;
+      const tick = () => {
+        const left = window.state.activeQuiz.endTime - Date.now();
+        if (left <= 0) {
+          clearInterval(window.state.timerInterval);
+          document.getElementById('quiz-timer').textContent = '00:00';
+          finalizeExam();
+          return;
+        }
+        const m = Math.floor(left / 60000);
+        const s = Math.floor((left % 60000) / 1000);
+        document.getElementById('quiz-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+      tick();
+      window.state.timerInterval = setInterval(tick, 1000);
+    }
+
+    function openSubmitModal() {
+      if (!window.state.activeQuiz) return;
+      const total = window.state.activeQuiz.qIds.length;
+      const answered = Object.keys(window.state.activeQuiz.answers).length;
+      const unanswered = total - answered;
+      document.getElementById('submit-modal-msg').innerHTML = unanswered > 0
+        ? `أجبت على <strong>${answered}</strong> من <strong>${total}</strong> سؤال. يوجد <strong>${unanswered}</strong> سؤال بدون إجابة.`
+        : `أجبت على جميع الأسئلة (<strong>${total}</strong> من <strong>${total}</strong>). هل تريد التسليم؟`;
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.add('hidden');
+    }
+
+    async function finalizeExam() {
+      closeSubmitModal();
+      clearInterval(window.state.timerInterval);
+      const quiz = window.state.activeQuiz;
+      if (!quiz) return;
+
+      let correct = 0;
+      const details = quiz.qIds.map(id => {
+        const q = getQuestionById(id);
+        const chosen = quiz.answers[id];
+        let isCorrect = false;
+        let essayEval = null;
+        if (q && isEssayType(q.type)) {
+          essayEval = evaluateEssayAnswer(q, chosen);
+          isCorrect = essayEval.isCorrect;
+        } else {
+          isCorrect = q && chosen === q.correct;
+        }
+        if (isCorrect) correct++;
+        return { id, chosen, isCorrect, essayEval };
+      });
+
+      const total = quiz.qIds.length;
+      const record = {
+        id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        attemptId: quiz.attemptId,
+        studentName: quiz.studentName,
+        mode: quiz.mode,
+        scope: quiz.scope,
+        score: correct,
+        total,
+        wrong: total - correct,
+        percent: Math.round((correct / total) * 100),
+        date: new Date().toLocaleString('ar-JO'),
+        timestamp: Date.now(),
+      };
+
+      if (window.CloudBridge && window.CloudBridge.isEnabled()) {
+        try {
+          await window.CloudBridge.saveResult(record);
+          await window.CloudBridge.saveAttemptDraft(quiz.attemptId, { status: 'submitted', submittedAt: Date.now() }).catch(() => {});
+        } catch {
+          showToast('تعذر المزامنة السحابية، تم حفظ المحاولة في الجلسة', 'warning');
+        }
+      }
+
+      if (!window.state.results.some(r => r.id === record.id)) {
+        window.state.results.unshift(record);
+        saveFallbackResults(window.state.results);
+      }
+
+      window.state.lastResult = { record, details };
+      window.state.activeQuiz = null;
+
+      renderResultsView();
+      navigate('results');
+      showToast('تم تسليم الاختبار بنجاح', 'success');
+    }
+
+    function renderResultsView() {
+      if (!window.state.lastResult) return;
+      const { record, details } = window.state.lastResult;
+
+      document.getElementById('res-student-name').textContent = record.studentName;
+      document.getElementById('res-meta').textContent = `${record.mode === 'exam' ? 'وضع الامتحان' : 'وضع التدريب'} • ${record.date}`;
+      document.getElementById('res-score').textContent = `${record.score} / ${record.total}`;
+      document.getElementById('res-percent').textContent = `${record.percent}%`;
+      document.getElementById('res-correct').textContent = record.score;
+      document.getElementById('res-wrong').textContent = record.wrong;
+
+      const revContainer = document.getElementById('res-review-container');
+      const revList = document.getElementById('res-review-list');
+      if (!window.state.settings.allowReview) {
+        revContainer.classList.add('hidden');
+        return;
+      }
+      revContainer.classList.remove('hidden');
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      revList.innerHTML = details.map((d, i) => {
+        const q = getQuestionById(d.id);
+        if (!q) return '';
+        if (isEssayType(q.type)) {
+          return `
+            <div class="p-4 rounded-2xl border-2 ${d.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'}">
+              <div class="font-extrabold text-sm text-navy-900 mb-1">${i + 1}. [${QUESTION_TYPE_LABELS[q.type]}] ${q.question}</div>
+              <div class="text-xs text-slate-700">إجابتك: ${String(d.chosen || '').trim() || 'لم تتم الإجابة'}</div>
+              <div class="text-xs text-emerald-800 font-bold mt-1">الإجابة النموذجية: ${q.modelAnswer || q.explanation || ''}</div>
+              <div class="text-xs text-slate-500 mt-1">${q.ref ? `[${q.ref}]` : ''}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-4 rounded-2xl border-2 ${d.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'}">
+            <div class="font-extrabold text-sm text-navy-900 mb-1">${i + 1}. ${q.question}</div>
+            <div class="text-xs text-slate-700">إجابتك: ${d.chosen !== undefined ? `(${letters[d.chosen]}) ${q.options[d.chosen]}` : 'لم تتم الإجابة'}</div>
+            ${!d.isCorrect ? `<div class="text-xs text-emerald-700 font-bold mt-0.5">الصحيح: (${letters[q.correct]}) ${q.options[q.correct]}</div>` : ''}
+            <div class="text-xs text-slate-500 mt-1.5">${q.explanation || ''} ${q.ref ? `[${q.ref}]` : ''}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const input = document.getElementById('admin-password-input');
+      const eye = document.getElementById('admin-pw-eye');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      eye.className = show ? 'fa-solid fa-eye-slash text-sm' : 'fa-solid fa-eye text-sm';
+    }
+
+    function openAdminGate() {
+      if (window.state.isAdmin) { navigate('admin'); return; }
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-password-input').type = 'password';
+      document.getElementById('admin-pw-eye').className = 'fa-solid fa-eye text-sm';
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+    }
+
+    function closeAdminGate() {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+    }
+
+    async function verifyAdminLogin() {
+      const pw = document.getElementById('admin-password-input').value;
+      if (!pw) { showToast('أدخل كلمة مرور المسؤول', 'warning'); return; }
+      if (pw !== ADMIN_ACCESS_KEY) {
+        showToast('كلمة المرور غير صحيحة', 'error');
+        return;
+      }
+
+      window.state.isAdmin = true;
+      window.state.adminEmail = 'حساب المسؤول';
+      if (window.CloudBridge && typeof window.CloudBridge.signInAdminSession === 'function') {
+        try { await window.CloudBridge.signInAdminSession(); } catch {}
+      }
+      document.getElementById('adm-user-email').textContent = window.state.cloudConnected
+        ? 'حالة الجلسة: مسؤول مفعل (مرتبط بـ Firebase)'
+        : 'حالة الجلسة: مسؤول مفعل (وضع تشغيلي احتياطي)';
+      closeAdminGate();
+      navigate('admin');
+      showToast('تم تسجيل دخول المسؤول', 'success');
+    }
+
+    async function logoutAdmin() {
+      try { await window.CloudBridge.signOutAdmin(); } catch {}
+      window.state.isAdmin = false;
+      window.state.adminEmail = '';
+      navigate('welcome');
+      showToast('تم تسجيل الخروج', 'info');
+    }
+
+    function openFirebaseModal() {
+      document.getElementById('firebase-config-input').value = window.CloudBridge ? window.CloudBridge.getSessionConfigText() : '';
+      document.getElementById('firebase-config-modal').classList.remove('hidden');
+    }
+
+    function closeFirebaseModal() {
+      document.getElementById('firebase-config-modal').classList.add('hidden');
+    }
+
+    function applyFirebaseConfigFromModal() {
+      try {
+        window.CloudBridge.saveConfig(document.getElementById('firebase-config-input').value);
+        closeFirebaseModal();
+        showToast('تم تفعيل الربط السحابي', 'success');
+      } catch (err) {
+        showToast(err.message || 'صيغة غير صحيحة', 'error');
+      }
+    }
+
+    function disconnectFirebase() {
+      if (window.CloudBridge) {
+        window.CloudBridge.clearConfig();
+        showToast('تم فصل الربط السحابي', 'info');
+        renderAdminDashboard();
+      }
+    }
+
+    function switchAdminTab(tab) {
+      ['results', 'exam', 'questions', 'settings'].forEach(t => {
+        document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`atab-${t}`).className = t === tab
+          ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white'
+          : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700';
+      });
+    }
+
+    function computeRankedResults(list) {
+      const sorted = [...list].sort((a, b) => b.percent - a.percent || b.score - a.score || a.timestamp - b.timestamp);
+      let currentRank = 0;
+      let prevKey = null;
+      return sorted.map((r, i) => {
+        const key = `${r.percent}_${r.score}`;
+        if (key !== prevKey) { currentRank = i + 1; prevKey = key; }
+        const isTie = sorted.filter(x => `${x.percent}_${x.score}` === key).length > 1;
+        return { ...r, rank: currentRank, isTie };
+      });
+    }
+
+    function renderAdminDashboard() {
+      const searchStudent = (document.getElementById('adm-search-student')?.value || '').trim().toLowerCase();
+      const results = window.state.results;
+      const questions = window.state.questions;
+
+      const count = results.length;
+      const avg = count ? Math.round(results.reduce((s, r) => s + r.percent, 0) / count) : 0;
+      const max = count ? Math.max(...results.map(r => r.percent)) : 0;
+      document.getElementById('adm-kpi-count').textContent = count;
+      document.getElementById('adm-kpi-avg').textContent = `${avg}%`;
+      document.getElementById('adm-kpi-max').textContent = `${max}%`;
+      document.getElementById('adm-kpi-qcount').textContent = questions.length;
+
+      const warn = document.getElementById('admin-cloud-warning');
+      if (warn) warn.classList.toggle('hidden', !!window.state.cloudConnected);
+      const label = document.getElementById('admin-cloud-status-label');
+      if (label) {
+        label.textContent = window.state.cloudConnected ? 'الحالة: متصل بـ Firebase (Firestore + Auth)' : 'الحالة: وضع تشغيلي احتياطي (غير مرتبط بـ Firebase)';
+      }
+
+      const filteredResults = results.filter(r => !searchStudent || (r.studentName || '').toLowerCase().includes(searchStudent));
+      const ranked = computeRankedResults(filteredResults);
+      document.getElementById('adm-results-tbody').innerHTML = ranked.length ? ranked.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-black">#${r.rank} ${r.isTie ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">تعادل</span>' : ''}</td>
+          <td class="p-3 font-bold">${r.studentName}</td>
+          <td class="p-3 text-xs">${r.mode === 'exam' ? 'امتحان' : 'تدريب'}</td>
+          <td class="p-3 font-bold">${r.score}/${r.total}</td>
+          <td class="p-3 font-black ${r.percent >= 50 ? 'text-emerald-600' : 'text-red-600'}">${r.percent}%</td>
+          <td class="p-3 text-[11px] text-slate-500">${r.date || ''}</td>
+          <td class="p-3"><button type="button" onclick="deleteResult('${r.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">لا توجد نتائج مسجلة</td></tr>`;
+
+      const qSearch = (document.getElementById('q-search')?.value || '').trim().toLowerCase();
+      const qChap = document.getElementById('q-filter-chapter')?.value || 'all';
+      const qTypeFilter = document.getElementById('q-filter-type')?.value || 'all';
+      const filteredQs = questions.filter(q => {
+        const qType = q.type || 'mcq';
+        const matchChap = qChap === 'all' || q.chapter === qChap;
+        const matchType = qTypeFilter === 'all' || qType === qTypeFilter;
+        const matchText = !qSearch || (q.question || '').toLowerCase().includes(qSearch) || (q.ref || '').toLowerCase().includes(qSearch);
+        return matchChap && matchType && matchText;
+      });
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      document.getElementById('adm-questions-list').innerHTML = filteredQs.length ? filteredQs.map((q, idx) => {
+        const qType = q.type || 'mcq';
+        const ansSummary = isEssayType(qType)
+          ? `<span class="font-bold text-indigo-700">نموذج (${QUESTION_TYPE_LABELS[qType]}): ${q.modelAnswer || ''}</span>`
+          : `<span class="font-bold text-emerald-700">الصحيح (${letters[q.correct]}): ${q.options[q.correct] || ''}</span>`;
+        return `
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-start justify-between gap-3">
+            <div class="text-xs space-y-1">
+              <div class="font-extrabold text-navy-900">${idx + 1}. ${q.question}</div>
+              <div class="text-slate-500">${ansSummary} • فصل ${q.chapter} • ${q.diff} • ${q.ref || ''}</div>
+            </div>
+            <div class="flex shrink-0 gap-1.5">
+              <button type="button" onclick="editAdminQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold">تعديل</button>
+              <button type="button" onclick="deleteAdminQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="p-5 text-center text-xs text-slate-400 font-bold">لا توجد أسئلة مطابقة</div>`;
+    async function deleteResult(id) {
+      try { await window.CloudBridge.deleteResult(id); } catch {}
+      window.state.results = window.state.results.filter(r => r.id !== id);
+      saveFallbackResults(window.state.results);
+      renderAdminDashboard();
+      showToast('تم حذف النتيجة', 'info');
+    }
+
+    async function resetAllResults() {
+      const ids = window.state.results.map(r => r.id);
+      if (!ids.length) { showToast('لا توجد نتائج لحذفها', 'info'); return; }
+      try { await window.CloudBridge.resetResults(ids); } catch {}
+      window.state.results = [];
+      saveFallbackResults([]);
+    function toggleAdminQuestionTypeFields() {
+      const type = document.getElementById('new-q-type').value;
+      const essay = isEssayType(type);
+      document.getElementById('new-q-options-wrap').classList.toggle('hidden', essay);
+      document.getElementById('new-q-ans-wrap').classList.toggle('hidden', essay);
+      document.getElementById('new-q-essay-wrap').classList.toggle('hidden', !essay);
+    }
+
+    async function saveAdminQuestion(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-q-id').value;
+      const type = document.getElementById('new-q-type').value || 'mcq';
+      const essay = isEssayType(type);
+      const keywordsRaw = document.getElementById('new-q-keywords').value || '';
+      const keywords = keywordsRaw.split(/[،,]+/).map(s => s.trim()).filter(Boolean);
+
+      const obj = {
+        id: editId || ('q_' + Date.now()),
+        type,
+        chapter: document.getElementById('new-q-chapter').value,
+        diff: document.getElementById('new-q-diff').value,
+        ref: document.getElementById('new-q-ref').value.trim(),
+        question: document.getElementById('new-q-text').value.trim(),
+        options: essay ? [] : [
+          document.getElementById('new-q-opt0').value.trim(),
+          document.getElementById('new-q-opt1').value.trim(),
+          document.getElementById('new-q-opt2').value.trim(),
+          document.getElementById('new-q-opt3').value.trim(),
+        ],
+        correct: essay ? null : parseInt(document.getElementById('new-q-ans').value, 10),
+        modelAnswer: essay ? document.getElementById('new-q-model-answer').value.trim() : '',
+        keywords: essay ? keywords : [],
+        explanation: document.getElementById('new-q-exp').value.trim(),
+      };
+      const idx = window.state.questions.findIndex(q => q.id === obj.id);
+      if (idx >= 0) window.state.questions[idx] = obj;
+      else window.state.questions.unshift(obj);
+      updateWelcomeStats();
+      resetQuestionForm();
+      renderAdminDashboard();
+      try { await window.CloudBridge.saveQuestion(obj); } catch {}
+      showToast('تم حفظ السؤال', 'success');
+    }
+
+    function editAdminQuestion(id) {
+      const q = getQuestionById(id);
+      if (!q) return;
+      const type = q.type || 'mcq';
+      document.getElementById('qform-title').textContent = 'تعديل سؤال';
+      document.getElementById('edit-q-id').value = q.id;
+      document.getElementById('new-q-type').value = type;
+      toggleAdminQuestionTypeFields();
+      document.getElementById('new-q-chapter').value = q.chapter;
+      document.getElementById('new-q-diff').value = q.diff || 'متوسط';
+      document.getElementById('new-q-ref').value = q.ref || '';
+      document.getElementById('new-q-text').value = q.question;
+      document.getElementById('new-q-opt0').value = (q.options && q.options[0]) || '';
+      document.getElementById('new-q-opt1').value = (q.options && q.options[1]) || '';
+      document.getElementById('new-q-opt2').value = (q.options && q.options[2]) || '';
+      document.getElementById('new-q-opt3').value = (q.options && q.options[3]) || '';
+      document.getElementById('new-q-ans').value = String(q.correct ?? 0);
+      document.getElementById('new-q-model-answer').value = q.modelAnswer || '';
+      document.getElementById('new-q-keywords').value = Array.isArray(q.keywords) ? q.keywords.join('، ') : '';
+      document.getElementById('new-q-exp').value = q.explanation || '';
+      switchAdminTab('questions');
+    }
+
+    async function deleteAdminQuestion(id) {
+      window.state.questions = window.state.questions.filter(q => q.id !== id);
+      updateWelcomeStats();
+      renderAdminDashboard();
+      try { await window.CloudBridge.deleteQuestion(id); } catch {}
+      showToast('تم حذف السؤال', 'info');
+    }
+
+    function resetQuestionForm() {
+      document.getElementById('qform-title').textContent = 'إضافة سؤال جديد إلى البنك';
+      document.getElementById('edit-q-id').value = '';
+      document.getElementById('new-q-type').value = 'mcq';
+      toggleAdminQuestionTypeFields();
+      ['new-q-text', 'new-q-ref', 'new-q-opt0', 'new-q-opt1', 'new-q-opt2', 'new-q-opt3', 'new-q-model-answer', 'new-q-keywords', 'new-q-exp'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('new-q-ans').value = '0';
+    }
+
+    async function saveAdminSettings() {
+      const d = parseInt(document.getElementById('set-duration').value, 10);
+      const nextSettings = {
+        mode: document.getElementById('set-mode').value,
+        scope: document.getElementById('set-scope').value,
+        qCount: document.getElementById('set-qcount').value,
+        examOpen: document.getElementById('set-exam-open').checked,
+        allowReview: document.getElementById('set-allow-review').checked,
+        durationMinutes: isNaN(d) || d < 5 ? 30 : d,
+      };
+      window.state.settings = { ...nextSettings };
+      updateWelcomeStats();
+      try { await window.CloudBridge.saveSettings(nextSettings); } catch {}
+      showToast('تم حفظ الإعدادات', 'success');
+    }
+
+    function exportResultsCSV() {
+      if (!window.state.results.length) { showToast('لا توجد نتائج لتصديرها', 'warning'); return; }
+      const ranked = computeRankedResults(window.state.results);
+      const header = ['الترتيب', 'اسم الطالب', 'الوضع', 'الدرجة', 'الدرجة النهائية', 'النسبة المئوية', 'التاريخ'];
+      const rows = ranked.map(r => [
+        r.rank,
+        `"${(r.studentName || '').replace(/"/g, '""')}"`,
+        r.mode === 'exam' ? 'امتحان' : 'تدريب',
+        r.score,
+        r.total,
+        `${r.percent}%`,
+        `"${r.date || ''}"`,
+      ]);
+      const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نتائج_اختبار_الميد_الجماعي_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النتائج إلى Excel (CSV)', 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateWelcomeStats();
+    });
+  </script>
+</body>
+</html>
